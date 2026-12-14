@@ -35,3 +35,6 @@ dialog button{min-width:56px}
   main{flex-direction:row;align-items:flex-start;justify-content:center}
   #panel{width:390px}
 }
+#defs,#check{display:flex;flex-wrap:wrap;gap:10px}
+#defs a,dialog a{display:inline-block;padding:14px;border:3px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);font-weight:700}
+#check input{flex:1;min-width:0;font:700 22px system-ui;padding:10px;border:3px solid var(--ink);border-radius:6px}
