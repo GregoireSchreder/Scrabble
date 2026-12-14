@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Scrabble</title>
+<title>Lettramots</title>
 <meta name="theme-color" content="#14532d">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icons/icon-192.png">
@@ -12,7 +12,7 @@
 </head>
 <body>
 <header>
-  <h1>Scrabble</h1>
+  <h1>Lettramots</h1>
   <label>Niveau <select id="level"><option value="easy">Facile</option><option value="medium">Moyen</option><option value="expert">Expert</option></select></label>
   <button id="new">Nouvelle partie</button>
 </header>
@@ -22,6 +22,7 @@
     <div id="scores" aria-live="polite"></div>
     <p id="msg" role="status">Chargement du dictionnaire…</p>
     <div id="rack" aria-label="Votre chevalet"></div>
+    <div id="defs"></div>
     <div id="actions">
       <button id="play" class="primary">Valider le mot</button>
       <button id="recall" class="recall">Rappeler les lettres</button>
@@ -29,6 +30,7 @@
       <button id="swap">Échanger</button>
       <button id="pass">Passer mon tour</button>
     </div>
+    <div id="check"><input id="word" placeholder="Vérifier un mot" autocomplete="off" aria-label="Mot à vérifier"><button id="look">Vérifier</button></div>
   </section>
 </main>
 <dialog id="dlg"><p></p><div></div></dialog>
