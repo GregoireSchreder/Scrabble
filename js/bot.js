@@ -12,7 +12,7 @@ const Bot = (() => {
         let before = '', after = '';
         for (let j = step(i, 1 - d, -1); j >= 0 && grid[j]; j = step(j, 1 - d, -1)) before = grid[j].l + before;
         for (let j = step(i, 1 - d, 1); j >= 0 && grid[j]; j = step(j, 1 - d, 1)) after += grid[j].l;
-        cross.set(key, before || after ? new Set([...AZ].filter(x => Dictionary.has(before + x + after))) : null);
+        cross.set(key, before || after ? new Set([...AZ].filter(x => Dictionary.isCommon(before + x + after))) : null);
       }
       const ok = cross.get(key);
       return !ok || ok.has(l);
@@ -20,7 +20,7 @@ const Bot = (() => {
     function extend(i, d, word, left, placed, linked) {
       if (placed.length && linked && (i < 0 || !grid[i]) && word.length > 1 && Dictionary.has(word)) {
         const r = evaluate(grid, placed);
-        if (r.ok) moves.push({ placed: [...placed], score: r.score, words: r.words });
+        if (r.ok && r.words.every(Dictionary.isCommon)) moves.push({ placed: [...placed], score: r.score, words: r.words });
       }
       if (i < 0) return;
       const next = step(i, d, 1);

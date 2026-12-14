@@ -3,6 +3,13 @@
   const { LETTERS, CENTER, bonus, value, newBag, evaluate } = Board;
   let S, selected = null, swapping = null, note = '', fullDict = true;
 
+  const link = w => {
+    const a = document.createElement('a');
+    a.href = 'https://fr.wiktionary.org/w/index.php?search=' + encodeURIComponent(w.toLowerCase());
+    a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = `Définition de ${w}`;
+    return a;
+  };
   const draw = rack => { while (rack.length < 7 && S.bag.length) rack.push(S.bag.pop()); };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { note = 'Sauvegarde impossible sur cet appareil.'; } };
   function newGame() {
@@ -54,6 +61,7 @@
     if (swapping) text = 'Touchez les lettres à échanger, puis « Confirmer l’échange ».';
     if (!fullDict) text += ' (Petit dictionnaire de test.)';
     $('#msg').textContent = text;
+    $('#defs').replaceChildren(...(S.botWords || []).map(link));
     const idle = S.turn !== 'me' || S.over;
     $('#play').disabled = idle || !!swapping || !S.pending.length;
     $('#recall').disabled = idle || (!S.pending.length && !swapping);
@@ -118,15 +126,15 @@
       if (S !== game) return;
       const m = Bot.choose(S.grid, S.bot, S.level);
       let did;
-      S.last = [];
+      S.last = []; S.botWords = [];
       if (m) {
         for (const p of m.placed) {
           S.grid[p.i] = { l: p.l, blank: p.blank };
           S.bot.splice(S.bot.indexOf(p.blank ? '?' : p.l), 1);
           S.last.push(p.i);
         }
-        S.it += m.score; S.passes = 0; draw(S.bot);
-        did = `L’ordinateur joue ${m.words[0]} : ${m.score} points (en vert).`;
+        S.botWords = m.words; S.it += m.score; S.passes = 0; draw(S.bot);
+        did = `L’ordinateur joue ${m.words.join(', ')} : ${m.score} points (en vert).`;
       } else {
         S.passes++;
         if (S.bag.length >= 7) { const old = S.bot.splice(0); draw(S.bot); S.bag.unshift(...old); did = 'L’ordinateur échange ses lettres.'; }
@@ -167,6 +175,13 @@
   };
   $('#new').onclick = async () => {
     if (await ask('Commencer une nouvelle partie ? La partie en cours sera effacée.', [['Oui', true], ['Non', false]])) newGame();
+  };
+  $('#look').onclick = async () => {
+    const w = $('#word').value.trim().replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+    if (!w) return;
+    const answer = ask(`${w} : ${Dictionary.has(w) ? 'accepté' : 'refusé'} dans ce jeu.`, [['Fermer', true]]);
+    $('#dlg div').append(link(w));
+    await answer;
   };
   $('#level').onchange = e => { S.level = e.target.value; save(); };
 
